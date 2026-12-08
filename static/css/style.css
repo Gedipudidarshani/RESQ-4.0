@@ -155,3 +155,6 @@ body {
     color: #d8b4fe;
     border: 1px solid rgba(147, 51, 234, 0.4);
 }
+
+/* Dark-theme the OpenStreetMap tiles (invert + hue-rotate keeps roads/water legible). */
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }

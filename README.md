@@ -70,6 +70,21 @@ The system preserves all available information, records interruptions as trackab
 
 ---
 
+## Screenshots
+
+Captured from the running app on **synthetic** data (a scripted Tamil utterance from a remote caller). Nothing here is a live emergency system.
+
+| | |
+|---|---|
+| ![queue](docs/img/01-incident-queue.png) | ![detail](docs/img/02-incident-detail.png) |
+| **Incident queue**: the incident enters `VALIDATION`; the landmark is `UNCERTAIN` | **Detail**: caller vs incident location kept separate, per-field provenance (`CALLER_REPORTED`), missing fields listed, immutable timeline |
+| ![proposal](docs/img/03-dispatch-proposal.png) | ![scenarios](docs/img/04-scenarios.png) |
+| **Dispatch proposal** stays `CREATED` with *Human Approval: PENDING* until an operator authorises it | **10 scripted scenarios**, all passing (n = 1 each, not a success rate) |
+
+The evaluation tab reports only what is measured, and labels the rest **NOT MEASURED**:
+
+![evaluation](docs/img/05-evaluation.png)
+
 ## 2. Specialized Multi-Agent Architecture
 
 1. **Voice Intelligence Agent (Agent 1):**

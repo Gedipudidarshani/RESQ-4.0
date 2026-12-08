@@ -10,8 +10,10 @@ import uvicorn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def main():
-    host = "0.0.0.0"
-    port = 8000
+    # Loopback by default: this app can authorise emergency dispatches. Opt in to LAN exposure with
+    # RESQ_HOST=0.0.0.0 (and set RESQ_OPERATOR_KEY).
+    host = os.environ.get("RESQ_HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
     print("=" * 70)
     print("  RESQ 4.0: Failure-Aware Agentic Emergency Intelligence Platform")
     print("  Tagline: Listen. Understand. Validate. Recover. Coordinate. Escalate. Learn.")
