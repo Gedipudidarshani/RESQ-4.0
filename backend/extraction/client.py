@@ -41,10 +41,13 @@ class AnthropicClient:
     """Real model call. Temperature 0, short timeout; any error propagates so the pipeline can fail closed."""
 
     def __init__(self, model: str | None = None, timeout: float = 20.0):
-        import anthropic  # imported lazily so the package is optional for the rule-based path
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("ANTHROPIC_API_KEY is not set")
+        try:
+            import anthropic  # imported lazily so the package is optional for the rule-based path
+        except ImportError as exc:
+            raise RuntimeError("the 'anthropic' package is not installed (pip install -r requirements-llm.txt)") from exc
         self._client = anthropic.Anthropic(api_key=key, timeout=timeout)
         self.model = model or os.environ.get("RESQ_LLM_MODEL", "claude-sonnet-5-5")
 
