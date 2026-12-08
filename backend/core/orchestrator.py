@@ -3,6 +3,7 @@ RESQ 4.0 Central Orchestration & Safety Engine
 The authoritative controller enforcing state transitions, authorization policies,
 safety constraints, failure continuity, and human-in-the-loop governance.
 """
+from backend.core.clock import utc_now
 from typing import Optional, Dict, Any, List
 from datetime import datetime
 
@@ -80,7 +81,7 @@ class OrchestrationEngine:
             raise ValueError(f"Illegal state transition from {current_state.value} to {new_state.value}. Allowed: {[s.value for s in allowed_targets]}")
         
         incident.state = new_state
-        incident.updated_at = datetime.utcnow().isoformat()
+        incident.updated_at = utc_now().isoformat()
         db_engine.save_incident(incident)
         
         evt = TimelineEvent(
@@ -169,7 +170,7 @@ class OrchestrationEngine:
         if not incident:
             raise ValueError(f"Incident {incident_id} not found")
         
-        now = datetime.utcnow().isoformat()
+        now = utc_now().isoformat()
         
         if field_name in incident.fields:
             existing = incident.fields[field_name]
@@ -268,7 +269,7 @@ class OrchestrationEngine:
             incident = db_engine.get_incident(incident_id)
             target_action = next(act for act in incident.coordination_actions if act.action_id == action_id)
 
-        now = datetime.utcnow().isoformat()
+        now = utc_now().isoformat()
         target_action.operator_approved = True
         target_action.operator_id = operator_id
         target_action.status = ActionStatus.SENT
@@ -304,7 +305,7 @@ class OrchestrationEngine:
                     raise ValueError(
                         f"Action {action_id} was not approved and sent by an operator (status {act.status.value}); "
                         "an agency cannot acknowledge it.")
-                now = datetime.utcnow().isoformat()
+                now = utc_now().isoformat()
                 act.status = ActionStatus.ACKNOWLEDGED
                 act.acknowledged_at = now
                 act.acknowledgment_reference = responder_ref

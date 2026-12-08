@@ -3,6 +3,7 @@ RESQ 4.0 Durable Persistence Engine
 Implements SQLite authoritative storage, in-memory session caching,
 idempotency recording, and restart recovery state restoration.
 """
+from backend.core.clock import utc_now
 import sqlite3
 import json
 import os
@@ -90,7 +91,7 @@ class PersistenceEngine:
 
     def save_incident(self, incident: IncidentRecord) -> IncidentRecord:
         with self._lock:
-            incident.updated_at = datetime.utcnow().isoformat()
+            incident.updated_at = utc_now().isoformat()
             data_json = incident.model_dump_json()
             
             # Update cache
@@ -290,7 +291,7 @@ class PersistenceEngine:
             "success": True,
             "message": f"Successfully recovered {reconciled_count} incidents from durable SQLite storage",
             "recovered_incidents": restored_incidents,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": utc_now().isoformat()
         }
 
 db_engine = PersistenceEngine()
