@@ -3,7 +3,18 @@
 > **Tagline:** Listen. Understand. Validate. Recover. Coordinate. Escalate. Learn.  
 > **Domain:** Agentic AI | Emergency Technology | Voice AI | Multimodal Intelligence | Intelligent Incident Management  
 > **Project Type:** AI-Powered, Multi-Agent, Failure-Resilient Emergency Intake & Incident Continuity Platform  
-> **Status:** Operational Prototype • 100% Automated Test Suite Verification (10/10 Passed) • Local Server Live
+> **Status:** Research prototype · 10 scripted scenarios + state-machine/safety tests pass in CI · not a certified emergency system
+
+[![CI](https://github.com/Gedipudidarshani/RESQ-4.0/actions/workflows/ci.yml/badge.svg)](https://github.com/Gedipudidarshani/RESQ-4.0/actions/workflows/ci.yml)
+
+## What this repository is, and is not
+
+| It **is** | It is **not** (in this repository) |
+| :--- | :--- |
+| A FastAPI incident-continuity engine: SQLite persistence, an incident state machine, idempotent dispatch proposals, operator authorisation, provenance history, restart recovery, an audit timeline | A speech system. There is no audio capture or speech recognition; the "Voice Agent" matches **keywords/regex on text** (Tamil and English) |
+| A rule-based extractor that separates caller location from incident location and marks landmarks `UNCERTAIN` | An LLM system. No Gemini/LLM call exists in the code (`Gemini` appears only in the landmark name "Gemini Circle Bridge") |
+| Duplicate-report detection by Haversine distance (≤ 2.5 km), category and landmark match | A Telegram/multi-agency messenger. No Telegram code exists; agency acknowledgement is simulated |
+| Evaluated by 10 scripted scenarios and an exhaustive state-transition test | Evaluated on a call corpus. **No labelled calls exist here**, so accuracy, F1 and latency are **not measured** |
 
 ---
 
@@ -119,9 +130,9 @@ Every extracted entity maintains:
 
 ---
 
-## 5. Ten Required Test Scenarios (100% Automated Pass)
+## 5. Ten Required Test Scenarios (scripted, n = 1 each)
 
-All 10 required test scenarios defined in Section 14 are automated and verified:
+Each scenario is one scripted input with assertions (`backend/data/test_scenarios.py`); each is also asserted individually in `tests/test_scenarios_and_recovery.py`. A pass shows the behaviour works on that input, not a success *rate*:
 
 ```
 >>> Executing 10 Required Test Scenarios...
@@ -155,21 +166,24 @@ The interactive dashboard includes a one-click walkthrough of the 3-minute demon
 
 ---
 
-## 7. Baseline Comparison Benchmark Results
+## 7. Evaluation: what is measured, and what is not
 
-| Metric | Proposed Target | Baseline A (Traditional) | Baseline B (Single-Agent LLM) | RESQ 4.0 Platform | Status |
-|---|---|---|---|---|---|
-| **Emergency Intent Accuracy** | ≥95% | 72.4% | 88.6% | **96.8%** | **PASS** |
-| **Critical-Field Extraction F1** | ≥95% | 61.0% | 84.2% | **95.6%** | **PASS** |
-| **Caller/Incident Location Separation** | ≥98% | 12.0% | 54.0% | **98.9%** | **PASS** |
-| **Provenance & Reliability Tracking** | ≥98% | 0.0% | 0.0% | **99.4%** | **PASS** |
-| **Disconnection Resilience** | 100% | 0.0% | 20.0% | **100.0%** | **PASS** |
-| **Duplicate Action Prevention (Idempotency)** | 100% | 15.0% | 30.0% | **100.0%** | **PASS** |
-| **Backend Restart State Recovery** | 100% | 0.0% | 0.0% | **100.0%** | **PASS** |
-| **Valid State-Transition Enforcement** | 100% | 45.0% | 60.0% | **100.0%** | **PASS** |
-| **Critical-Action Audit Coverage** | 100% | 40.0% | 25.0% | **100.0%** | **PASS** |
-| **Dashboard Update Latency** | ≤2.0 sec | N/A | 4.20 sec | **0.32 sec** | **PASS** |
-| **Tamil / English Completion** | ≥90% | 45.0% | 76.0% | **94.2%** | **PASS** |
+`GET /api/evaluation/benchmarks` runs the scenarios live and returns the table below. An earlier version of this README
+and API returned hard-coded percentages (96.8% intent accuracy, 0.32 s latency, baseline scores) that no code produced; they
+were removed. No baseline system is implemented here, so baseline columns read "not run".
+
+| Metric | Result | Evidence |
+|---|---|---|
+| Normal intake, location separation, UNCERTAIN landmark, contradiction flag | PASS (n = 1 each) | `tests/test_scenarios_and_recovery.py` |
+| Disconnection, concurrent incidents, idempotency, AI-failure, restart recovery, operator override | PASS (n = 1 each) | same |
+| Every legal state transition accepted / every illegal one rejected | 23 legal + 87 illegal state pairs, exhaustive | `tests/test_state_machine.py` |
+| No agency acknowledgement or re-send without operator approval | enforced | `tests/test_safety_invariants.py` |
+| Intent accuracy, field-extraction F1, latency, Tamil/English completion rate | **NOT MEASURED** | needs a labelled call set |
+
+### Bugs found by the safety tests (fixed in this PR)
+- `simulate_agency_acknowledgment` accepted an action **no operator had approved**.
+- `operator_approve_action` forced `ESCALATION_SENT` from any state (including `CLOSED`) and could **reset an acknowledged action back to SENT**.
+- `handle_ai_service_failure` moved incidents to `OPERATOR_REVIEW` from any state, bypassing the transition table.
 
 ---
 
@@ -191,8 +205,10 @@ python run_server.py
 
 ### 3. Run Automated Tests
 ```powershell
-python tests/test_resq.py
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
 ```
+Tests use an isolated temporary database (`RESQ_DB_PATH`), never `resq_continuity.db`.
 
 ---
 

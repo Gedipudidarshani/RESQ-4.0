@@ -40,6 +40,14 @@ VALID_TRANSITIONS: Dict[IncidentState, List[IncidentState]] = {
     IncidentState.CLOSED: [IncidentState.OPERATOR_REVIEW] # Allow reopening
 }
 
+# States from which an operator may authorise a dispatch. Once an incident is being monitored,
+# in resolution review or closed, a new dispatch needs an explicit reopen to OPERATOR_REVIEW.
+DISPATCHABLE_STATES = {
+    IncidentState.RECEIVED, IncidentState.INFORMATION_GATHERING, IncidentState.VALIDATION,
+    IncidentState.OPERATOR_REVIEW, IncidentState.ESCALATION_PENDING, IncidentState.ESCALATION_SENT,
+}
+
+
 class OrchestrationEngine:
     def create_incident(self, category_str: str = "Road Accident", language: str = "en") -> IncidentRecord:
         matched_category = IncidentCategory.ROAD_ACCIDENT
@@ -129,7 +137,10 @@ class OrchestrationEngine:
         
         incident.reasoning.uncertain_fields.append(f"AI Service Failure ({agent_name})")
         incident.reasoning.operator_action_recommendations.append(f"Manual operator verification needed due to {agent_name} failure.")
-        incident.state = IncidentState.OPERATOR_REVIEW
+        # Hand over to a human, but only along a legal transition: a failure must never drag a
+        # CLOSED or already-dispatched incident backwards (the old code assigned the state blindly).
+        if incident.state == IncidentState.OPERATOR_REVIEW or IncidentState.OPERATOR_REVIEW in VALID_TRANSITIONS[incident.state]:
+            incident.state = IncidentState.OPERATOR_REVIEW
         db_engine.save_incident(incident)
         
         evt = TimelineEvent(
@@ -238,14 +249,30 @@ class OrchestrationEngine:
         if not target_action:
             raise ValueError(f"Action {action_id} not found on incident {incident_id}")
             
+        # An action can be sent once. Re-approving an acknowledged/failed/cancelled action used to
+        # silently reset it to SENT.
+        if target_action.status not in (ActionStatus.CREATED, ActionStatus.QUEUED, ActionStatus.RETRY_SCHEDULED):
+            raise ValueError(
+                f"Action {action_id} is already {target_action.status.value}; only CREATED/QUEUED/RETRY_SCHEDULED "
+                "actions can be approved.")
+        if incident.state not in DISPATCHABLE_STATES:
+            raise ValueError(
+                f"Cannot dispatch while incident is in state {incident.state.value}; reopen it for operator review first.")
+
+        # Reach ESCALATION_SENT only through the validated transition table, hopping via
+        # OPERATOR_REVIEW when there is no direct edge. transition_state() persists and audits each hop.
+        if incident.state != IncidentState.ESCALATION_SENT:
+            if IncidentState.ESCALATION_SENT not in VALID_TRANSITIONS[incident.state]:
+                self.transition_state(incident_id, IncidentState.OPERATOR_REVIEW, operator_id, "operator approval")
+            self.transition_state(incident_id, IncidentState.ESCALATION_SENT, operator_id, "dispatch authorised")
+            incident = db_engine.get_incident(incident_id)
+            target_action = next(act for act in incident.coordination_actions if act.action_id == action_id)
+
         now = datetime.utcnow().isoformat()
         target_action.operator_approved = True
         target_action.operator_id = operator_id
         target_action.status = ActionStatus.SENT
         target_action.transmitted_at = now
-        
-        # Advance incident state to ESCALATION_SENT if appropriate
-        incident.state = IncidentState.ESCALATION_SENT
         db_engine.save_incident(incident)
         db_engine.save_action(target_action)
         
@@ -273,12 +300,17 @@ class OrchestrationEngine:
         
         for act in incident.coordination_actions:
             if act.action_id == action_id:
+                if not act.operator_approved or act.status != ActionStatus.SENT:
+                    raise ValueError(
+                        f"Action {action_id} was not approved and sent by an operator (status {act.status.value}); "
+                        "an agency cannot acknowledge it.")
                 now = datetime.utcnow().isoformat()
                 act.status = ActionStatus.ACKNOWLEDGED
                 act.acknowledged_at = now
                 act.acknowledgment_reference = responder_ref
-                
-                incident.state = IncidentState.ACKNOWLEDGED
+
+                if IncidentState.ACKNOWLEDGED in VALID_TRANSITIONS[incident.state] or incident.state == IncidentState.ACKNOWLEDGED:
+                    incident.state = IncidentState.ACKNOWLEDGED
                 db_engine.save_incident(incident)
                 db_engine.save_action(act)
                 
