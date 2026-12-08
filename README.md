@@ -11,10 +11,10 @@
 
 | It **is** | It is **not** (in this repository) |
 | :--- | :--- |
-| A FastAPI incident-continuity engine: SQLite persistence, an incident state machine, idempotent dispatch proposals, operator authorisation, provenance history, restart recovery, an audit timeline | A speech system. There is no audio capture or speech recognition; the "Voice Agent" matches **keywords/regex on text** (Tamil and English) |
-| A rule-based extractor that separates caller location from incident location and marks landmarks `UNCERTAIN` | An LLM system. No Gemini/LLM call exists in the code (`Gemini` appears only in the landmark name "Gemini Circle Bridge") |
+| A FastAPI incident-continuity engine: SQLite persistence, an incident state machine, idempotent dispatch proposals, operator authorisation, provenance history, restart recovery, an audit timeline | A *validated* speech/LLM system. The default "Voice Agent" matches **keywords on text**. An **optional** Whisper audio path and an **optional** grounded-LLM extractor now exist (see [Evaluation](docs/EVALUATION.md)); the LLM extractor's accuracy is **NOT MEASURED** (no API key was available) and Whisper was tested only on clean synthetic English |
+| A rule-based extractor that separates caller location from incident location and marks landmarks `UNCERTAIN` | A Gemini system. LLM extraction targets the Anthropic API behind a deterministic validator; `Gemini` appears only in the landmark name "Gemini Circle Bridge" |
 | Duplicate-report detection by Haversine distance (≤ 2.5 km), category and landmark match | A Telegram/multi-agency messenger. No Telegram code exists; agency acknowledgement is simulated |
-| Evaluated by 10 scripted scenarios and an exhaustive state-transition test | Evaluated on a call corpus. **No labelled calls exist here**, so accuracy, F1 and latency are **not measured** |
+| Evaluated by 10 scripted scenarios and an exhaustive state-transition test | Evaluated on real calls. There are **58 synthetic, AI-written, unreviewed labelled calls** (34 held out). The rule-based baseline scores 3/34 fully correct (95% CI 3-23%); latency and real-call accuracy are not measured |
 
 ---
 
@@ -69,6 +69,17 @@ Emergency communication is rarely clean, complete, or continuous. When panic, la
 The system preserves all available information, records interruptions as trackable incident events, separates caller location from incident location, tracks provenance with confidence and verification status, restores incomplete workflows through durable ACID storage, and guarantees human-supervised coordination.
 
 ---
+
+## Evaluation, LLM extraction and speech (new)
+
+| | |
+|---|---|
+| **Labelled calls** | `data/eval_calls/calls.jsonl`: 58 synthetic calls (en / ta / Tanglish), 34 held out. Written and labelled by an AI assistant, **not yet reviewed by a human** ([guide](data/eval_calls/LABELLING.md)) |
+| **Baseline (rule-based agent, frozen)** | category **47%** (95% CI 31-63%); every field correct on **3 of 34**. **All 18 category errors are "filed as Road Accident"** |
+| **LLM extractor** (`RESQ_EXTRACTOR=llm`) | built behind a deterministic grounding validator, fail-closed fallback, PII redaction. **Accuracy NOT MEASURED** until run with a key: `python scripts/evaluate.py --extractor llm --split test` |
+| **Speech** (`POST /api/incidents/{id}/audio`) | Whisper via faster-whisper. Smoke test on 3 clean synthetic English sentences: mean WER 0.017. **Tamil / noisy / phone audio untested** |
+
+Full tables, definitions and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Screenshots
 

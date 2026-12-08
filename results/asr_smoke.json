@@ -1,0 +1,38 @@
+{
+  "model": "tiny",
+  "n": 3,
+  "samples": [
+    {
+      "sample": "sample_road_accident",
+      "reference": "A lorry hit a bike near the Guindy signal. The rider is lying on the road and is not moving.",
+      "transcript": "a lorry hit a bike near the GND signal. The rider is lying on the road and is not moving.",
+      "wer": 0.05,
+      "avg_logprob": -0.375,
+      "rule_based_category": "Road Accident",
+      "expected_category": "Road Accident",
+      "category_ok": true
+    },
+    {
+      "sample": "sample_fire",
+      "reference": "There is a fire in a shop near the market. Smoke is coming out and two people are trapped inside.",
+      "transcript": "There is a fire in a shop near the market. Smoke is coming out and two people are trapped inside.",
+      "wer": 0.0,
+      "avg_logprob": -0.224,
+      "rule_based_category": "Fire Hazard",
+      "expected_category": "Fire Hazard",
+      "category_ok": true
+    },
+    {
+      "sample": "sample_medical",
+      "reference": "My father is having chest pain and he is sweating a lot. Please send an ambulance.",
+      "transcript": "My father is having chest pain and he is sweating a lot. Please send an ambulance.",
+      "wer": 0.0,
+      "avg_logprob": -0.317,
+      "rule_based_category": "Medical Emergency",
+      "expected_category": "Medical Emergency",
+      "category_ok": true
+    }
+  ],
+  "mean_wer": 0.017,
+  "scope": "synthetic clean English speech only; not evidence about Tamil, Tanglish, accents, or phone-quality audio"
+}

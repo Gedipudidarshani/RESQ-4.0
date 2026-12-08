@@ -15,6 +15,10 @@ RESQ 4.0 is a **research prototype and not a certified emergency system**. Do no
 | **Encryption at rest** | ❌ incident text and the SQLite file are plaintext |
 | **PII redaction in logs** | ❌ not implemented; avoid real caller data |
 | Rate limiting | ❌ none |
+| **PII on the SSE stream** | ❌ `GET /api/events/stream` broadcasts full incident records (raw transcripts, phone if set) to any subscriber and GET routes are not gated; do not run with real caller data |
+| **LLM data egress** (`RESQ_EXTRACTOR=llm`) | ⚠️ transcripts are sent to an external API after phone/e-mail redaction only. Names and addresses are **not** redacted. Do not enable with real caller data without a data-processing agreement |
+| LLM output cannot trigger actions or set coordinates | ✅ strict schema (`extra=forbid`), validator, tested incl. a model that obeys an injected instruction |
+| Uploaded audio | ✅ 10 MB limit, extension allow-list, temp file deleted after transcription; ❌ no malware scanning |
 | Dependency pinning | ✅ `requirements.txt` pins versions |
 
 ## Reporting

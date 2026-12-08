@@ -11,7 +11,8 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 import hmac
-from fastapi import Depends, FastAPI, HTTPException, Request, BackgroundTasks
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, BackgroundTasks, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -162,20 +163,89 @@ async def get_incident(incident_id: str):
         raise HTTPException(status_code=404, detail="Incident not found")
     return inc
 
+_PIPELINE = {"obj": None, "tried": False}
+
+
+def _extract(inc, text: str, language: str, audio_url=None):
+    """RESQ_EXTRACTOR=llm uses the grounded LLM pipeline (needs ANTHROPIC_API_KEY); anything else, or any
+    unavailability, uses the original rule-based agent. The LLM path fails closed to the rule-based agent."""
+    if os.environ.get("RESQ_EXTRACTOR", "keyword") == "llm":
+        if not _PIPELINE["tried"]:
+            from backend.extraction.pipeline import default_pipeline
+            _PIPELINE["obj"], _PIPELINE["tried"] = default_pipeline(), True
+        if _PIPELINE["obj"] is not None:
+            return _PIPELINE["obj"].process(inc, text, language)
+    return voice_agent.process_utterance(inc, text, language, audio_url)
+
+
 @app.post("/api/incidents/{incident_id}/voice-intake")
 async def process_voice_intake(incident_id: str, req: VoiceIntakeRequest):
     inc = db_engine.get_incident(incident_id)
     if not inc:
         raise HTTPException(status_code=404, detail="Incident not found")
-    
-    # Run Voice Agent
-    inc = voice_agent.process_utterance(inc, req.transcript, req.language, req.audio_url)
-    
-    # Run Incident Reasoning Agent
+
+    inc = await run_in_threadpool(_extract, inc, req.transcript, req.language, req.audio_url)
     inc = reasoning_agent.evaluate_incident(inc)
-    
+
     await broadcast_event("INCIDENT_UPDATED", inc.model_dump())
     return inc
+
+
+MAX_AUDIO_BYTES = 10 * 1024 * 1024
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac"}
+_ASR = {"obj": None}
+
+
+def get_asr():
+    """Lazily load Whisper once (model size via RESQ_ASR_MODEL, default 'tiny')."""
+    from backend.asr.whisper_asr import WhisperASR
+    if _ASR["obj"] is None:
+        _ASR["obj"] = WhisperASR(os.environ.get("RESQ_ASR_MODEL", "tiny"))
+    return _ASR["obj"]
+
+
+@app.post("/api/incidents/{incident_id}/audio")
+async def process_audio_intake(incident_id: str, file: UploadFile = File(...), language: str = Form("en")):
+    """Speech -> transcript (Whisper) -> the same extraction path as voice-intake. The transcript is a DRAFT."""
+    from backend.asr.whisper_asr import ASRUnavailable
+    inc = db_engine.get_incident(incident_id)
+    if not inc:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    suffix = os.path.splitext(file.filename or "")[1].lower()
+    if suffix not in AUDIO_EXTENSIONS:
+        raise HTTPException(status_code=415, detail=f"Unsupported audio type '{suffix}'. Use one of {sorted(AUDIO_EXTENSIONS)}.")
+    data = await file.read(MAX_AUDIO_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="The uploaded audio is empty.")
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too large (limit 10 MB).")
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+        tmp.write(data)
+        path = tmp.name
+    try:
+        asr = get_asr()
+        res = await run_in_threadpool(asr.transcribe, path, "ta" if language.startswith("ta") else "en")
+    except ASRUnavailable as exc:
+        raise HTTPException(status_code=501, detail=f"Speech recognition unavailable: {exc}")
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+    if not res.text:
+        raise HTTPException(status_code=422, detail="No speech was recognised in the audio.")
+
+    inc = await run_in_threadpool(_extract, inc, res.text, language, None)
+    inc = reasoning_agent.evaluate_incident(inc)
+    if res.avg_logprob is not None and res.avg_logprob < asr.LOW_CONFIDENCE_LOGPROB:
+        inc.reasoning.operator_action_recommendations.append(
+            "Low speech-recognition confidence: read the transcript against the call before acting on extracted fields.")
+        db_engine.save_incident(inc)
+    await broadcast_event("INCIDENT_UPDATED", inc.model_dump())
+    return {"incident": inc, "transcript": res.text,
+            "asr": {"model": res.model, "language": res.language, "duration_s": res.duration_s,
+                    "avg_logprob": res.avg_logprob, "note": "draft transcript; a human confirms it"}}
 
 @app.post("/api/incidents/{incident_id}/disconnect")
 async def simulate_disconnect(incident_id: str, req: DisconnectRequest):

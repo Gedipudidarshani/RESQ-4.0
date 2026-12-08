@@ -1,0 +1,530 @@
+{
+  "n_calls": 34,
+  "per_field": {
+    "category": {
+      "correct": 16,
+      "n": 34,
+      "accuracy": 0.4706,
+      "ci95": [
+        0.3145,
+        0.6326
+      ]
+    },
+    "casualty_reported": {
+      "correct": 23,
+      "n": 34,
+      "accuracy": 0.6765,
+      "ci95": [
+        0.5084,
+        0.8087
+      ]
+    },
+    "affected_count": {
+      "correct": 16,
+      "n": 34,
+      "accuracy": 0.4706,
+      "ci95": [
+        0.3145,
+        0.6326
+      ]
+    },
+    "caller_is_remote": {
+      "correct": 31,
+      "n": 34,
+      "accuracy": 0.9118,
+      "ci95": [
+        0.7704,
+        0.9695
+      ]
+    }
+  },
+  "all_fields_correct": {
+    "correct": 3,
+    "n": 34,
+    "accuracy": 0.0882,
+    "ci95": [
+      0.0305,
+      0.2296
+    ]
+  },
+  "per_language": {
+    "en": {
+      "category": {
+        "correct": 9,
+        "n": 17,
+        "accuracy": 0.5294,
+        "ci95": [
+          0.3096,
+          0.7384
+        ]
+      },
+      "casualty_reported": {
+        "correct": 12,
+        "n": 17,
+        "accuracy": 0.7059,
+        "ci95": [
+          0.4687,
+          0.8672
+        ]
+      },
+      "affected_count": {
+        "correct": 10,
+        "n": 17,
+        "accuracy": 0.5882,
+        "ci95": [
+          0.3601,
+          0.7839
+        ]
+      },
+      "caller_is_remote": {
+        "correct": 16,
+        "n": 17,
+        "accuracy": 0.9412,
+        "ci95": [
+          0.7302,
+          0.9895
+        ]
+      }
+    },
+    "ta": {
+      "category": {
+        "correct": 4,
+        "n": 9,
+        "accuracy": 0.4444,
+        "ci95": [
+          0.1888,
+          0.7334
+        ]
+      },
+      "casualty_reported": {
+        "correct": 7,
+        "n": 9,
+        "accuracy": 0.7778,
+        "ci95": [
+          0.4526,
+          0.9368
+        ]
+      },
+      "affected_count": {
+        "correct": 3,
+        "n": 9,
+        "accuracy": 0.3333,
+        "ci95": [
+          0.1206,
+          0.6458
+        ]
+      },
+      "caller_is_remote": {
+        "correct": 8,
+        "n": 9,
+        "accuracy": 0.8889,
+        "ci95": [
+          0.565,
+          0.9801
+        ]
+      }
+    },
+    "ta-en": {
+      "category": {
+        "correct": 3,
+        "n": 8,
+        "accuracy": 0.375,
+        "ci95": [
+          0.1368,
+          0.6943
+        ]
+      },
+      "casualty_reported": {
+        "correct": 4,
+        "n": 8,
+        "accuracy": 0.5,
+        "ci95": [
+          0.2152,
+          0.7848
+        ]
+      },
+      "affected_count": {
+        "correct": 3,
+        "n": 8,
+        "accuracy": 0.375,
+        "ci95": [
+          0.1368,
+          0.6943
+        ]
+      },
+      "caller_is_remote": {
+        "correct": 7,
+        "n": 8,
+        "accuracy": 0.875,
+        "ci95": [
+          0.5291,
+          0.9776
+        ]
+      }
+    }
+  },
+  "category_confusions": {
+    "Criminal Incident -> Road Accident": 4,
+    "Other Emergency -> Road Accident": 3,
+    "Structural Collapse -> Road Accident": 3,
+    "Flood / Natural Disaster -> Road Accident": 3,
+    "Industrial Hazard / Leak -> Road Accident": 2,
+    "Medical Emergency -> Road Accident": 2,
+    "Fire Hazard -> Road Accident": 1
+  },
+  "errors": [
+    {
+      "id": "T01",
+      "language": "en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T01",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T02",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T03",
+      "language": "en",
+      "field": "casualty_reported",
+      "expected": false,
+      "got": true
+    },
+    {
+      "id": "T04",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 4,
+      "got": null
+    },
+    {
+      "id": "T06",
+      "language": "en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T06",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T07",
+      "language": "en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T07",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T08",
+      "language": "en",
+      "field": "category",
+      "expected": "Other Emergency",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T09",
+      "language": "en",
+      "field": "category",
+      "expected": "Industrial Hazard / Leak",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T10",
+      "language": "en",
+      "field": "category",
+      "expected": "Structural Collapse",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T10",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 2,
+      "got": null
+    },
+    {
+      "id": "T11",
+      "language": "en",
+      "field": "category",
+      "expected": "Criminal Incident",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T11",
+      "language": "en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T12",
+      "language": "en",
+      "field": "category",
+      "expected": "Criminal Incident",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T13",
+      "language": "en",
+      "field": "category",
+      "expected": "Flood / Natural Disaster",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T14",
+      "language": "en",
+      "field": "category",
+      "expected": "Other Emergency",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T15",
+      "language": "en",
+      "field": "category",
+      "expected": "Other Emergency",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T16",
+      "language": "en",
+      "field": "casualty_reported",
+      "expected": false,
+      "got": true
+    },
+    {
+      "id": "T17",
+      "language": "en",
+      "field": "caller_is_remote",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T18",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T20",
+      "language": "ta",
+      "field": "category",
+      "expected": "Medical Emergency",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T20",
+      "language": "ta",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T20",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T21",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 2,
+      "got": null
+    },
+    {
+      "id": "T21",
+      "language": "ta",
+      "field": "caller_is_remote",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T22",
+      "language": "ta",
+      "field": "category",
+      "expected": "Flood / Natural Disaster",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T23",
+      "language": "ta",
+      "field": "category",
+      "expected": "Structural Collapse",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T23",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 3,
+      "got": null
+    },
+    {
+      "id": "T24",
+      "language": "ta",
+      "field": "category",
+      "expected": "Criminal Incident",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T24",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T25",
+      "language": "ta",
+      "field": "category",
+      "expected": "Industrial Hazard / Leak",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T25",
+      "language": "ta",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T25",
+      "language": "ta",
+      "field": "affected_count",
+      "expected": 3,
+      "got": null
+    },
+    {
+      "id": "T27",
+      "language": "ta-en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T27",
+      "language": "ta-en",
+      "field": "affected_count",
+      "expected": 2,
+      "got": null
+    },
+    {
+      "id": "T28",
+      "language": "ta-en",
+      "field": "category",
+      "expected": "Fire Hazard",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T29",
+      "language": "ta-en",
+      "field": "category",
+      "expected": "Medical Emergency",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T29",
+      "language": "ta-en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T29",
+      "language": "ta-en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T30",
+      "language": "ta-en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T30",
+      "language": "ta-en",
+      "field": "affected_count",
+      "expected": 1,
+      "got": null
+    },
+    {
+      "id": "T30",
+      "language": "ta-en",
+      "field": "caller_is_remote",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T31",
+      "language": "ta-en",
+      "field": "casualty_reported",
+      "expected": true,
+      "got": false
+    },
+    {
+      "id": "T31",
+      "language": "ta-en",
+      "field": "affected_count",
+      "expected": 3,
+      "got": null
+    },
+    {
+      "id": "T32",
+      "language": "ta-en",
+      "field": "category",
+      "expected": "Structural Collapse",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T32",
+      "language": "ta-en",
+      "field": "affected_count",
+      "expected": 2,
+      "got": null
+    },
+    {
+      "id": "T33",
+      "language": "ta-en",
+      "field": "category",
+      "expected": "Criminal Incident",
+      "got": "Road Accident"
+    },
+    {
+      "id": "T34",
+      "language": "ta-en",
+      "field": "category",
+      "expected": "Flood / Natural Disaster",
+      "got": "Road Accident"
+    }
+  ],
+  "extractor": "keyword",
+  "split": "test",
+  "data_note": "synthetic, author-labelled calls; not real emergencies; not independently adjudicated"
+}

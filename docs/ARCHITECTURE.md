@@ -2,7 +2,12 @@
 
 ```mermaid
 flowchart LR
-    U[Caller utterance<br/>text, Tamil/English] --> V[Voice agent<br/>keyword + regex extraction]
+    A[Caller audio] -.optional.-> W[Whisper ASR<br/>draft transcript]
+    W -.-> U
+    U[Caller utterance<br/>text, Tamil/English/Tanglish] --> V[Voice agent<br/>keyword + regex extraction]
+    U -.optional RESQ_EXTRACTOR=llm.-> L[LLM extractor<br/>proposes JSON] -.-> G{Grounding validator<br/>verbatim quotes, strict schema}
+    G -.valid.-> I
+    G -.invalid / error.-> V
     V --> I[(Incident record<br/>SQLite)]
     I --> R[Reasoning agent<br/>completeness, contradictions,<br/>duplicate candidates]
     R --> O{Orchestrator<br/>state machine}
