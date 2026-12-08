@@ -17,6 +17,7 @@ State-changing requests need header `X-Operator-Key` when the server sets `RESQ_
 | POST | `/api/incidents/{incident_id}/acknowledge` | operator key |  |
 | POST | `/api/incidents/{incident_id}/ai-failure` | operator key |  |
 | POST | `/api/incidents/{incident_id}/approve-action` | operator key |  |
+| POST | `/api/incidents/{incident_id}/audio` | operator key | Speech -> transcript (Whisper) -> the same extraction path as voice-intake. The transcript is a DRAFT. |
 | GET | `/api/incidents/{incident_id}/continuity-analysis` | open |  |
 | POST | `/api/incidents/{incident_id}/disconnect` | operator key |  |
 | POST | `/api/incidents/{incident_id}/override-field` | operator key |  |
