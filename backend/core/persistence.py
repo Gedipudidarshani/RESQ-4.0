@@ -13,7 +13,10 @@ from datetime import datetime
 from backend.models.incident import IncidentRecord, TimelineEvent, CoordinationAction
 from backend.models.enums import IncidentState, ConnectionState
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "resq_continuity.db")
+# RESQ_DB_PATH lets tests (and deployments) use an isolated database file.
+DB_PATH = os.environ.get(
+    "RESQ_DB_PATH", os.path.join(os.path.dirname(os.path.dirname(__file__)), "resq_continuity.db")
+)
 
 class PersistenceEngine:
     _lock = threading.Lock()
