@@ -203,6 +203,11 @@ python run_server.py
 - **Interactive Swagger API Docs:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **Health Check Endpoint:** [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
 
+### Documentation
+[Architecture](docs/ARCHITECTURE.md) · [API reference (generated)](docs/API.md) · [Failure modes](docs/FAILURE_MODES.md) · [Security](SECURITY.md)
+
+Set `RESQ_OPERATOR_KEY` to require `X-Operator-Key` on every state-changing request; set `RESQ_CORS_ORIGINS` to allow other origins.
+
 ### 3. Run Automated Tests
 ```powershell
 pip install -r requirements.txt -r requirements-dev.txt

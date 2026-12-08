@@ -3,6 +3,7 @@ RESQ 4.0 Incident Models & Structured Schemas
 Implements Dual-Location records, Field Provenance tracking, Agent Reasoning schemas,
 Timeline Events, and Idempotent Coordination Action structures.
 """
+from backend.core.clock import utc_now
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 from pydantic import BaseModel, Field
@@ -19,7 +20,7 @@ from backend.models.enums import (
 )
 
 def generate_id(prefix: str = "INC") -> str:
-    return f"{prefix}-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    return f"{prefix}-{utc_now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
 class ProvenanceHistory(BaseModel):
     timestamp: str
@@ -32,7 +33,7 @@ class FieldProvenance(BaseModel):
     current_value: Any
     original_value: Any = None
     source: ProvenanceSource = ProvenanceSource.CALLER_VOICE
-    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = Field(default_factory=lambda: utc_now().isoformat())
     confidence: float = 1.0  # 0.0 to 1.0
     verification_status: VerificationStatus = VerificationStatus.CALLER_REPORTED
     extraction_method: str = "Direct Voice Transcription"
@@ -44,7 +45,7 @@ class LocationRecord(BaseModel):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     source: ProvenanceSource = ProvenanceSource.CALLER_VOICE
-    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = Field(default_factory=lambda: utc_now().isoformat())
     precision: str = "Approximate / Landmark"  # "Exact GPS", "Street Level", "Landmark", "City Level", "Unknown"
     verification_status: VerificationStatus = VerificationStatus.CALLER_REPORTED
     confidence: float = 0.5
@@ -59,7 +60,7 @@ class DualLocation(BaseModel):
 class TimelineEvent(BaseModel):
     event_id: str = Field(default_factory=lambda: f"EVT-{uuid.uuid4().hex[:8]}")
     incident_id: str
-    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = Field(default_factory=lambda: utc_now().isoformat())
     event_type: str  # STATE_CHANGE, INTERRUPTION, RECOVERY, OPERATOR_ACTION, AGENT_INFERENCE, COORDINATION
     actor: str       # "Voice Intelligence Agent", "Incident Reasoning Agent", "Operator", "Continuity Engine", etc.
     summary: str
@@ -74,7 +75,7 @@ class CoordinationAction(BaseModel):
     target_agency: str
     payload: Dict[str, Any] = Field(default_factory=dict)
     status: ActionStatus = ActionStatus.CREATED
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = Field(default_factory=lambda: utc_now().isoformat())
     transmitted_at: Optional[str] = None
     acknowledged_at: Optional[str] = None
     assigned_at: Optional[str] = None
@@ -109,8 +110,8 @@ class IncidentRecord(BaseModel):
     category: IncidentCategory = IncidentCategory.ROAD_ACCIDENT
     urgency: UrgencyLevel = UrgencyLevel.HIGH
     connection_state: ConnectionState = ConnectionState.CONNECTED
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = Field(default_factory=lambda: utc_now().isoformat())
+    updated_at: str = Field(default_factory=lambda: utc_now().isoformat())
     language: str = "en"
     
     # Natural conversation data

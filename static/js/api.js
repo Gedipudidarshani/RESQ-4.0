@@ -4,6 +4,15 @@
 const API = {
     baseUrl: '',
 
+    // When the server sets RESQ_OPERATOR_KEY, store it once in the browser console:
+    //   localStorage.setItem('resqOperatorKey', '<key>')
+    headers() {
+        const h = { 'Content-Type': 'application/json' };
+        const key = localStorage.getItem('resqOperatorKey');
+        if (key) h['X-Operator-Key'] = key;
+        return h;
+    },
+
     async get(endpoint) {
         try {
             const res = await fetch(`${this.baseUrl}${endpoint}`);
@@ -19,7 +28,7 @@ const API = {
         try {
             const res = await fetch(`${this.baseUrl}${endpoint}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this.headers(),
                 body: JSON.stringify(data)
             });
             if (!res.ok) throw new Error(`HTTP error ${res.status}`);

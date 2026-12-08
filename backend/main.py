@@ -3,13 +3,15 @@ RESQ 4.0 FastAPI Application Entrypoint
 Exposes the complete REST API and Server-Sent Events (SSE) live stream
 for the Operator Intelligence Dashboard, Agent Orchestration, and Continuity Engine.
 """
+from backend.core.clock import utc_now
 import os
 import asyncio
 import json
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 
-from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
+import hmac
+from fastapi import Depends, FastAPI, HTTPException, Request, BackgroundTasks
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,26 +30,46 @@ from backend.services.evaluation_service import evaluation_service
 from backend.data.test_scenarios import SCENARIO_DEFINITIONS, run_scenario, run_all_scenarios
 from backend.data.demo_script import DEMO_STEPS, demo_runner
 
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+async def require_operator_key(request: Request):
+    """
+    Every state-changing request (POST/PUT/DELETE) needs the operator key when RESQ_OPERATOR_KEY is set.
+    Unset = open development mode. Previously NOTHING authenticated the endpoints that authorise
+    dispatches, and `operator_id` was a free-text field anyone could type.
+    """
+    key = os.environ.get("RESQ_OPERATOR_KEY", "")
+    if not key or request.method in SAFE_METHODS:
+        return
+    supplied = request.headers.get("x-operator-key", "")
+    if not hmac.compare_digest(supplied.encode(), key.encode()):
+        raise HTTPException(status_code=401, detail="Missing or invalid operator key.")
+
+
 app = FastAPI(
     title="RESQ 4.0 Emergency Intelligence Platform",
     description="Failure-Aware Agentic Emergency Intelligence & Incident Continuity Platform",
-    version="4.0.0"
+    version="4.0.0",
+    dependencies=[Depends(require_operator_key)],
 )
 
-# Enable CORS
+# CORS is closed by default: the dashboard is served same-origin. `*` combined with credentials
+# is invalid per the CORS spec. Opt in with RESQ_CORS_ORIGINS="https://a.example,https://b.example".
+_origins = [o.strip() for o in os.environ.get("RESQ_CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Operator-Key"],
 )
 
 # Client listeners for real-time SSE stream
 sse_subscribers = set()
 
 async def broadcast_event(event_type: str, data: Dict[str, Any]):
-    message = json.dumps({"event": event_type, "data": data, "timestamp": datetime.utcnow().isoformat()})
+    message = json.dumps({"event": event_type, "data": data, "timestamp": utc_now().isoformat()})
     dead_subscribers = set()
     for queue in sse_subscribers:
         try:
@@ -294,7 +316,7 @@ async def event_stream(request: Request):
     async def event_generator():
         try:
             # Send initial ping
-            yield f"data: {json.dumps({'event': 'CONNECTED', 'timestamp': datetime.utcnow().isoformat()})}\n\n"
+            yield f"data: {json.dumps({'event': 'CONNECTED', 'timestamp': utc_now().isoformat()})}\n\n"
             while True:
                 if await request.is_disconnected():
                     break

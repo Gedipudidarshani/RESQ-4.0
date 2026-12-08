@@ -4,6 +4,7 @@ Monitors continuity, identifies interrupted workflows and orphaned sessions,
 orchestrates state restoration from durable persistence, and executes bounded,
 idempotent retries while requesting human intervention when automation cannot safely proceed.
 """
+from backend.core.clock import utc_now
 from typing import Dict, Any, List
 from datetime import datetime
 
@@ -59,7 +60,7 @@ class RecoveryAgent:
         if not incident:
             raise ValueError(f"Incident {incident_id} not found")
             
-        now = datetime.utcnow().isoformat()
+        now = utc_now().isoformat()
         incident.is_recovered_session = True
         
         # Reconcile actions

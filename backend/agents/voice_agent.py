@@ -4,6 +4,7 @@ Understands fragmented Tamil and English emergency conversations, detects intent
 extracts structured fields, separates caller vs incident locations, and generates
 adaptive clarification questions without delaying human operator escalation.
 """
+from backend.core.clock import utc_now
 from typing import Dict, Any, List, Optional
 import re
 from datetime import datetime
@@ -56,7 +57,7 @@ class VoiceIntelligenceAgent:
             incident.audio_reference_url = audio_url
             
         text_lower = raw_text.lower()
-        now = datetime.utcnow().isoformat()
+        now = utc_now().isoformat()
         
         # 1. Emergency Intent Detection
         detected_category = self._detect_category(raw_text, text_lower)

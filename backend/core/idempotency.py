@@ -3,6 +3,7 @@ RESQ 4.0 Idempotency & Concurrency Controller
 Prevents duplicate coordination actions, guarantees exactly-once workflow dispatch,
 and logs deduplication events into the auditable timeline.
 """
+from backend.core.clock import utc_now
 from typing import Tuple, Optional
 from datetime import datetime
 from backend.models.incident import CoordinationAction, TimelineEvent
@@ -52,7 +53,7 @@ class IdempotencyManager:
             status=ActionStatus.CREATED,
             operator_approved=operator_approved,
             operator_id=operator_id,
-            created_at=datetime.utcnow().isoformat()
+            created_at=utc_now().isoformat()
         )
         db_engine.save_action(action)
         
