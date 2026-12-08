@@ -20,10 +20,10 @@ class IncidentMapController {
         // Default center: Chennai Anna Flyover (13.0524, 80.2508)
         this.map = L.map(this.elementId).setView([13.0524, 80.2508], 13);
 
-        // Dark theme map tiles (CartoDB Dark Matter)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-            subdomains: 'abcd',
+        // OpenStreetMap standard tiles. CARTO's free Dark Matter tiles now require an API key and rendered an
+        // "API KEY REQUIRED" watermark over the map; the dark look is applied with a CSS filter instead.
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19
         }).addTo(this.map);
     }
